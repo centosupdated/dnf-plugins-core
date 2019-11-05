@@ -1,6 +1,7 @@
-%{?!dnf_lowest_compatible: %global dnf_lowest_compatible 4.0.7}
+%{?!dnf_lowest_compatible: %global dnf_lowest_compatible 4.2.7-3}
 %global dnf_plugins_extra 2.0.0
-%global hawkey_version 0.7.0
+%global hawkey_version 0.34.0
+%global yum_utils_subpackage_name dnf-utils
 
 %if 0%{?rhel} && 0%{?rhel} <= 7
 %bcond_with python3
@@ -10,35 +11,45 @@
 
 %if 0%{?rhel} > 7 || 0%{?fedora} > 29
 %bcond_with python2
-%bcond_without yumcompatibility
 %else
 %bcond_without python2
+%endif
+
+%if 0%{?rhel} > 7 || 0%{?fedora} > 30
+%global yum_utils_subpackage_name yum-utils
+%bcond_without yumcompatibility
+%else
 %bcond_with yumcompatibility
 %endif
 
 %if 0%{?rhel} && 0%{?rhel} <= 7
-%bcond_with dnfutils
+%bcond_with yumutils
 %else
-%bcond_without dnfutils
+%bcond_without yumutils
 %endif
 
 Name:           dnf-plugins-core
-Version:        4.0.2.2
+Version:        4.0.8
 Release:        3%{?dist}
 Summary:        Core Plugins for DNF
 License:        GPLv2+
 URL:            https://github.com/rpm-software-management/dnf-plugins-core
 Source0:        %{url}/archive/%{version}/%{name}-%{version}.tar.gz
-Patch0:         312.patch
+Patch0:         0001-Update-localizations-from-zanata-RhBug1689984.patch
+Patch1:         0002-Rename-dnf-utils-to-yum-utils-RhBug1722093.patch
+Patch2:         0003-builddep-Report-all-rpm-errors-RhBug166361916582921724668.patch
+Patch3:         0004-Behaviour-of--setopt-in-config-manager-plugin-RhBug1702678.patch
+Patch4:         0005-spec-Generate-yum-utils1-instead-of-symlinking-RhBug1676418.patch
 
 BuildArch:      noarch
 BuildRequires:  cmake
 BuildRequires:  gettext
 # Documentation
-BuildRequires:  %{_bindir}/sphinx-build
 %if %{with python3}
+BuildRequires:  %{_bindir}/sphinx-build-3
 Requires:       python3-%{name} = %{version}-%{release}
 %else
+BuildRequires:  %{_bindir}/sphinx-build
 Requires:       python2-%{name} = %{version}-%{release}
 %endif
 Provides:       dnf-command(builddep)
@@ -158,12 +169,17 @@ repoclosure, repograph, repomanage, reposync, changelog and repodiff commands.
 Additionally provides generate_completion_cache passive plugin.
 %endif
 
-%if %{with dnfutils}
-%package -n dnf-utils
+%if %{with yumutils}
+%package -n %{yum_utils_subpackage_name}
+%if "%{yum_utils_subpackage_name}" == "dnf-utils"
 Conflicts:      yum-utils < 1.1.31-513
 %if 0%{?rhel} != 7
 Provides:       yum-utils = %{version}-%{release}
 Obsoletes:      yum-utils < 1.1.31-513
+%endif
+%else
+Provides:       dnf-utils = %{version}-%{release}
+Obsoletes:      dnf-utils < %{version}-%{release}
 %endif
 Requires:       dnf >= %{dnf_lowest_compatible}
 Requires:       %{name} = %{version}-%{release}
@@ -174,7 +190,7 @@ Requires:       python2-dnf >= %{dnf_lowest_compatible}
 %endif
 Summary:        Yum-utils CLI compatibility layer
 
-%description -n dnf-utils
+%description -n %{yum_utils_subpackage_name}
 As a Yum-utils CLI compatibility layer, supplies in CLI shims for
 debuginfo-install, repograph, package-cleanup, repoclosure, repomanage,
 repoquery, reposync, repotrack, repodiff, builddep, config-manager, debug
@@ -391,7 +407,7 @@ pushd build-py3
 popd
 %endif
 %find_lang %{name}
-%if %{with dnfutils}
+%if %{with yumutils}
   %if %{with python3}
   mv %{buildroot}%{_libexecdir}/dnf-utils-3 %{buildroot}%{_libexecdir}/dnf-utils
   %else
@@ -400,7 +416,7 @@ popd
 %endif
 rm -vf %{buildroot}%{_libexecdir}/dnf-utils-*
 
-%if %{with dnfutils}
+%if %{with yumutils}
 mkdir -p %{buildroot}%{_bindir}
 ln -sf %{_libexecdir}/dnf-utils %{buildroot}%{_bindir}/debuginfo-install
 ln -sf %{_libexecdir}/dnf-utils %{buildroot}%{_bindir}/needs-restarting
@@ -419,11 +435,10 @@ ln -sf %{_libexecdir}/dnf-utils %{buildroot}%{_bindir}/yum-debug-dump
 ln -sf %{_libexecdir}/dnf-utils %{buildroot}%{_bindir}/yum-debug-restore
 ln -sf %{_libexecdir}/dnf-utils %{buildroot}%{_bindir}/yumdownloader
 # These commands don't have a dedicated man page, so let's just point them to
-# dnf-utils(1) which contains the descriptions.
-ln -sf %{_mandir}/man1/dnf-utils.1.gz %{buildroot}%{_mandir}/man1/find-repos-of-install.1.gz
-ln -sf %{_mandir}/man1/dnf-utils.1.gz %{buildroot}%{_mandir}/man1/repoquery.1.gz
-ln -sf %{_mandir}/man1/dnf-utils.1.gz %{buildroot}%{_mandir}/man1/repotrack.1.gz
-ln -sf %{_mandir}/man1/dnf-utils.1.gz %{buildroot}%{_mandir}/man1/yum-utils.1.gz
+# to the utils page which contains their descriptions.
+ln -sf %{_mandir}/man1/%{yum_utils_subpackage_name}.1.gz %{buildroot}%{_mandir}/man1/find-repos-of-install.1.gz
+ln -sf %{_mandir}/man1/%{yum_utils_subpackage_name}.1.gz %{buildroot}%{_mandir}/man1/repoquery.1.gz
+ln -sf %{_mandir}/man1/%{yum_utils_subpackage_name}.1.gz %{buildroot}%{_mandir}/man1/repotrack.1.gz
 %endif
 
 %check
@@ -451,10 +466,10 @@ PYTHONPATH=./plugins nosetests-%{python3_version} -s tests/
 %{_mandir}/man8/dnf.plugin.reposync.*
 %if %{with yumcompatibility}
 %{_mandir}/man1/yum-changelog.*
-%{_mandir}/man5/yum-changelog.conf.*
+%{_mandir}/man8/yum-copr.*
 %else
 %exclude %{_mandir}/man1/yum-changelog.*
-%exclude %{_mandir}/man5/yum-changelog.conf.*
+%exclude %{_mandir}/man8/yum-copr.*
 %endif
 
 %if %{with python2}
@@ -521,8 +536,8 @@ PYTHONPATH=./plugins nosetests-%{python3_version} -s tests/
 %{python3_sitelib}/dnfpluginscore/
 %endif
 
-%if %{with dnfutils}
-%files -n dnf-utils
+%if %{with yumutils}
+%files -n %{yum_utils_subpackage_name}
 %{_libexecdir}/dnf-utils
 %{_bindir}/debuginfo-install
 %{_bindir}/needs-restarting
@@ -540,7 +555,6 @@ PYTHONPATH=./plugins nosetests-%{python3_version} -s tests/
 %{_bindir}/yum-debug-dump
 %{_bindir}/yum-debug-restore
 %{_bindir}/yumdownloader
-%{_mandir}/man8/yum-copr.*
 %{_mandir}/man1/debuginfo-install.*
 %{_mandir}/man1/needs-restarting.*
 %{_mandir}/man1/repo-graph.*
@@ -555,14 +569,13 @@ PYTHONPATH=./plugins nosetests-%{python3_version} -s tests/
 %{_mandir}/man1/yumdownloader.*
 %{_mandir}/man1/package-cleanup.*
 %{_mandir}/man1/dnf-utils.*
-# These are only built with dnfutils bcond.
+%{_mandir}/man1/yum-utils.*
+# These are only built with yumutils bcond.
 %{_mandir}/man1/find-repos-of-install.*
 %{_mandir}/man1/repoquery.*
 %{_mandir}/man1/repotrack.*
-%{_mandir}/man1/yum-utils.*
 %else
-# These are built regardless of dnfutils bcond so we need to exclude them.
-%exclude %{_mandir}/man8/yum-copr.*
+# These are built regardless of yumutils bcond so we need to exclude them.
 %exclude %{_mandir}/man1/debuginfo-install.*
 %exclude %{_mandir}/man1/needs-restarting.*
 %exclude %{_mandir}/man1/repo-graph.*
@@ -577,6 +590,7 @@ PYTHONPATH=./plugins nosetests-%{python3_version} -s tests/
 %exclude %{_mandir}/man1/yumdownloader.*
 %exclude %{_mandir}/man1/package-cleanup.*
 %exclude %{_mandir}/man1/dnf-utils.*
+%exclude %{_mandir}/man1/yum-utils.*
 %endif
 
 %if 0%{?rhel} == 0
@@ -686,6 +700,35 @@ PYTHONPATH=./plugins nosetests-%{python3_version} -s tests/
 %endif
 
 %changelog
+* Wed Aug 14 2019 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.8-3
+- Generate yum-utils(1) instead of symlinking (RhBug:1676418)
+
+* Tue Aug 06 2019 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.8-2
+- Update localizations from zanata (RhBug:1689984)
+- Rename dnf-utils to yum-utils (RhBug:1722093)
+- [builddep] Report all rpm errors (RhBug:1724668)
+- [config-manager] Behaviour of --setopt (RhBug:1702678)
+
+* Tue Jun 11 2019 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.8-1
+- Update to 4.0.8
+- [reposync] Enable timestamp preserving for downloaded data (RhBug:1688537)
+- [reposync] Download packages from all streams (RhBug:1714788)
+- Make yum-copr manpage available (RhBug:1673902)
+- [needs-restarting] Add --reboothint option (RhBug:1192946) (RhBug:1639468)
+- Set the cost of ``_dnf_local`` repo to 500, to make it preferred to normal
+  repos
+
+* Mon May 13 2019 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.7-1
+- Update to 4.0.7
+- Use improved config parser that preserves order of data
+- Fix: copr disable command traceback (RhBug:1693551)
+- [doc] state repoid as repo identifier of config-manager (RhBug:1686779)
+- [leaves] Show multiply satisfied dependencies as leaves
+- [download] Fix downloading an rpm from a URL (RhBug:1678582)
+- [download] Do not download src without ``--source`` (RhBug:1666648)
+- [download] Fix problem with downloading src pkgs (RhBug:1649627)
+- [download] Fix download of src when not the latest requested (RhBug:1649627)
+
 * Tue Jan 08 2019 Daniel Mach <dmach@redhat.com> - 4.0.2.2-3
 - reposync: fix-up path traversal prevention (RhBug: 1600722)
 
