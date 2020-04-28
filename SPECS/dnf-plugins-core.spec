@@ -1,7 +1,10 @@
-%{?!dnf_lowest_compatible: %global dnf_lowest_compatible 4.2.7-3}
+%{?!dnf_lowest_compatible: %global dnf_lowest_compatible 4.2.17}
 %global dnf_plugins_extra 2.0.0
-%global hawkey_version 0.34.0
+%global hawkey_version 0.37.0
 %global yum_utils_subpackage_name dnf-utils
+%if 0%{?rhel} > 7
+%global yum_utils_subpackage_name yum-utils
+%endif
 
 %if 0%{?rhel} && 0%{?rhel} <= 7
 %bcond_with python3
@@ -16,7 +19,6 @@
 %endif
 
 %if 0%{?rhel} > 7 || 0%{?fedora} > 30
-%global yum_utils_subpackage_name yum-utils
 %bcond_without yumcompatibility
 %else
 %bcond_with yumcompatibility
@@ -29,17 +31,16 @@
 %endif
 
 Name:           dnf-plugins-core
-Version:        4.0.8
+Version:        4.0.12
 Release:        3%{?dist}
 Summary:        Core Plugins for DNF
 License:        GPLv2+
 URL:            https://github.com/rpm-software-management/dnf-plugins-core
 Source0:        %{url}/archive/%{version}/%{name}-%{version}.tar.gz
-Patch0:         0001-Update-localizations-from-zanata-RhBug1689984.patch
-Patch1:         0002-Rename-dnf-utils-to-yum-utils-RhBug1722093.patch
-Patch2:         0003-builddep-Report-all-rpm-errors-RhBug166361916582921724668.patch
-Patch3:         0004-Behaviour-of--setopt-in-config-manager-plugin-RhBug1702678.patch
-Patch4:         0005-spec-Generate-yum-utils1-instead-of-symlinking-RhBug1676418.patch
+Patch1:         0001-reposync-Fix-delete-with-multiple-repos-RhBug1774103.patch
+Patch2:         0002-Redesign-reposync-latest-for-modular-system-RhBug1775434.patch
+Patch3:         0003-config-manager-Allow-use-of-set-enabled-without-arguments-RhBug1679213.patch
+Patch4:         0004-Update-translations-from-zanata-RhBug-1754960.patch
 
 BuildArch:      noarch
 BuildRequires:  cmake
@@ -172,10 +173,9 @@ Additionally provides generate_completion_cache passive plugin.
 %if %{with yumutils}
 %package -n %{yum_utils_subpackage_name}
 %if "%{yum_utils_subpackage_name}" == "dnf-utils"
-Conflicts:      yum-utils < 1.1.31-513
+Conflicts:      yum-utils < 1.1.31-520
 %if 0%{?rhel} != 7
 Provides:       yum-utils = %{version}-%{release}
-Obsoletes:      yum-utils < 1.1.31-513
 %endif
 %else
 Provides:       dnf-utils = %{version}-%{release}
@@ -284,6 +284,34 @@ Obsoletes:      python-dnf-plugins-extras-migrate < %{dnf_plugins_extra}
 
 %description -n python2-dnf-plugin-migrate
 Migrate Plugin for DNF, Python 2 version. Migrates history, group and yumdb data from yum to dnf.
+%endif
+
+%if %{with python2}
+%package -n python2-dnf-plugin-post-transaction-actions
+Summary:        Post transaction actions Plugin for DNF
+Requires:       python2-%{name} = %{version}-%{release}
+%if !%{with python3}
+Provides:       dnf-plugin-post-transaction-actions =  %{version}-%{release}
+%endif
+Conflicts:      python3-dnf-plugin-post-transaction-actions < %{version}-%{release}
+
+%description -n python2-dnf-plugin-post-transaction-actions
+Post transaction actions Plugin for DNF, Python 2 version. Plugin runs actions
+(shell commands) after transaction is completed. Actions are defined in action
+files.
+%endif
+
+%if %{with python3}
+%package -n python3-dnf-plugin-post-transaction-actions
+Summary:        Post transaction actions Plugin for DNF
+Requires:       python3-%{name} = %{version}-%{release}
+Provides:       dnf-plugin-post-transaction-actions =  %{version}-%{release}
+Conflicts:      python2-dnf-plugin-post-transaction-actions < %{version}-%{release}
+
+%description -n python3-dnf-plugin-post-transaction-actions
+Post transaction actions Plugin for DNF, Python 3 version. Plugin runs actions
+(shell commands) after transaction is completed. Actions are defined in action
+files.
 %endif
 
 %if 0%{?rhel} == 0 && %{with python2}
@@ -434,7 +462,7 @@ ln -sf %{_libexecdir}/dnf-utils %{buildroot}%{_bindir}/yum-config-manager
 ln -sf %{_libexecdir}/dnf-utils %{buildroot}%{_bindir}/yum-debug-dump
 ln -sf %{_libexecdir}/dnf-utils %{buildroot}%{_bindir}/yum-debug-restore
 ln -sf %{_libexecdir}/dnf-utils %{buildroot}%{_bindir}/yumdownloader
-# These commands don't have a dedicated man page, so let's just point them to
+# These commands don't have a dedicated man page, so let's just point them
 # to the utils page which contains their descriptions.
 ln -sf %{_mandir}/man1/%{yum_utils_subpackage_name}.1.gz %{buildroot}%{_mandir}/man1/find-repos-of-install.1.gz
 ln -sf %{_mandir}/man1/%{yum_utils_subpackage_name}.1.gz %{buildroot}%{_mandir}/man1/repoquery.1.gz
@@ -450,20 +478,20 @@ PYTHONPATH=./plugins nosetests-%{python3_version} -s tests/
 %endif
 
 %files
-%{_mandir}/man8/dnf.plugin.builddep.*
-%{_mandir}/man8/dnf.plugin.changelog.*
-%{_mandir}/man8/dnf.plugin.config_manager.*
-%{_mandir}/man8/dnf.plugin.copr.*
-%{_mandir}/man8/dnf.plugin.debug.*
-%{_mandir}/man8/dnf.plugin.debuginfo-install.*
-%{_mandir}/man8/dnf.plugin.download.*
-%{_mandir}/man8/dnf.plugin.generate_completion_cache.*
-%{_mandir}/man8/dnf.plugin.needs_restarting.*
-%{_mandir}/man8/dnf.plugin.repoclosure.*
-%{_mandir}/man8/dnf.plugin.repodiff.*
-%{_mandir}/man8/dnf.plugin.repograph.*
-%{_mandir}/man8/dnf.plugin.repomanage.*
-%{_mandir}/man8/dnf.plugin.reposync.*
+%{_mandir}/man8/dnf-builddep.*
+%{_mandir}/man8/dnf-changelog.*
+%{_mandir}/man8/dnf-config-manager.*
+%{_mandir}/man8/dnf-copr.*
+%{_mandir}/man8/dnf-debug.*
+%{_mandir}/man8/dnf-debuginfo-install.*
+%{_mandir}/man8/dnf-download.*
+%{_mandir}/man8/dnf-generate_completion_cache.*
+%{_mandir}/man8/dnf-needs-restarting.*
+%{_mandir}/man8/dnf-repoclosure.*
+%{_mandir}/man8/dnf-repodiff.*
+%{_mandir}/man8/dnf-repograph.*
+%{_mandir}/man8/dnf-repomanage.*
+%{_mandir}/man8/dnf-reposync.*
 %if %{with yumcompatibility}
 %{_mandir}/man1/yum-changelog.*
 %{_mandir}/man8/yum-copr.*
@@ -476,7 +504,7 @@ PYTHONPATH=./plugins nosetests-%{python3_version} -s tests/
 %files -n python2-%{name} -f %{name}.lang
 %license COPYING
 %doc AUTHORS README.rst
-%ghost %{_var}/cache/dnf/packages.db
+%ghost %attr(644,-,-) %{_var}/cache/dnf/packages.db
 %config(noreplace) %{_sysconfdir}/dnf/plugins/copr.conf
 %config(noreplace) %{_sysconfdir}/dnf/plugins/copr.d
 %config(noreplace) %{_sysconfdir}/dnf/plugins/debuginfo-install.conf
@@ -501,7 +529,7 @@ PYTHONPATH=./plugins nosetests-%{python3_version} -s tests/
 %files -n python3-%{name} -f %{name}.lang
 %license COPYING
 %doc AUTHORS README.rst
-%ghost %{_var}/cache/dnf/packages.db
+%ghost %attr(644,-,-) %{_var}/cache/dnf/packages.db
 %config(noreplace) %{_sysconfdir}/dnf/plugins/copr.conf
 %config(noreplace) %{_sysconfdir}/dnf/plugins/copr.d
 %config(noreplace) %{_sysconfdir}/dnf/plugins/debuginfo-install.conf
@@ -598,18 +626,18 @@ PYTHONPATH=./plugins nosetests-%{python3_version} -s tests/
 %if %{with python2}
 %files -n python2-dnf-plugin-leaves
 %{python2_sitelib}/dnf-plugins/leaves.*
-%{_mandir}/man8/dnf.plugin.leaves.*
+%{_mandir}/man8/dnf-leaves.*
 %endif
 
 %if %{with python3}
 %files -n python3-dnf-plugin-leaves
 %{python3_sitelib}/dnf-plugins/leaves.*
 %{python3_sitelib}/dnf-plugins/__pycache__/leaves.*
-%{_mandir}/man8/dnf.plugin.leaves.*
+%{_mandir}/man8/dnf-leaves.*
 %endif
 
 %else
-%exclude %{_mandir}/man8/dnf.plugin.leaves.*
+%exclude %{_mandir}/man8/dnf-leaves.*
 %if %{with python2}
 %exclude %{python2_sitelib}/dnf-plugins/leaves.*
 %endif
@@ -623,7 +651,7 @@ PYTHONPATH=./plugins nosetests-%{python3_version} -s tests/
 %files -n python2-dnf-plugin-local
 %config(noreplace) %{_sysconfdir}/dnf/plugins/local.conf
 %{python2_sitelib}/dnf-plugins/local.*
-%{_mandir}/man8/dnf.plugin.local.*
+%{_mandir}/man8/dnf-local.*
 %endif
 
 %if %{with python3} && 0%{?rhel} == 0
@@ -631,15 +659,32 @@ PYTHONPATH=./plugins nosetests-%{python3_version} -s tests/
 %config(noreplace) %{_sysconfdir}/dnf/plugins/local.conf
 %{python3_sitelib}/dnf-plugins/local.*
 %{python3_sitelib}/dnf-plugins/__pycache__/local.*
-%{_mandir}/man8/dnf.plugin.local.*
+%{_mandir}/man8/dnf-local.*
 %endif
 
 %if %{with python2}
 %files -n python2-dnf-plugin-migrate
 %{python2_sitelib}/dnf-plugins/migrate.*
-%{_mandir}/man8/dnf.plugin.migrate.*
+%{_mandir}/man8/dnf-migrate.*
 %else
-%exclude %{_mandir}/man8/dnf.plugin.migrate.*
+%exclude %{_mandir}/man8/dnf-migrate.*
+%endif
+
+%if %{with python2}
+%files -n python2-dnf-plugin-post-transaction-actions
+%config(noreplace) %{_sysconfdir}/dnf/plugins/post-transaction-actions.conf
+%config(noreplace) %{_sysconfdir}/dnf/plugins/post-transaction-actions.d
+%{python2_sitelib}/dnf-plugins/post-transaction-actions.*
+%{_mandir}/man8/dnf-post-transaction-actions.*
+%endif
+
+%if %{with python3}
+%files -n python3-dnf-plugin-post-transaction-actions
+%config(noreplace) %{_sysconfdir}/dnf/plugins/post-transaction-actions.conf
+%config(noreplace) %{_sysconfdir}/dnf/plugins/post-transaction-actions.d
+%{python3_sitelib}/dnf-plugins/post-transaction-actions.*
+%{python3_sitelib}/dnf-plugins/__pycache__/post-transaction-actions.*
+%{_mandir}/man8/dnf-post-transaction-actions.*
 %endif
 
 %if 0%{?rhel} == 0
@@ -647,18 +692,18 @@ PYTHONPATH=./plugins nosetests-%{python3_version} -s tests/
 %if %{with python2}
 %files -n python2-dnf-plugin-show-leaves
 %{python2_sitelib}/dnf-plugins/show_leaves.*
-%{_mandir}/man8/dnf.plugin.show-leaves.*
+%{_mandir}/man8/dnf-show-leaves.*
 %endif
 
 %if %{with python3}
 %files -n python3-dnf-plugin-show-leaves
 %{python3_sitelib}/dnf-plugins/show_leaves.*
 %{python3_sitelib}/dnf-plugins/__pycache__/show_leaves.*
-%{_mandir}/man8/dnf.plugin.show-leaves.*
+%{_mandir}/man8/dnf-show-leaves.*
 %endif
 
 %else
-%exclude %{_mandir}/man8/dnf.plugin.show-leaves.*
+%exclude %{_mandir}/man8/dnf-show-leaves.*
 %if %{with python2}
 %exclude %{python2_sitelib}/dnf-plugins/show_leaves.*
 %endif
@@ -673,7 +718,7 @@ PYTHONPATH=./plugins nosetests-%{python3_version} -s tests/
 %config(noreplace) %{_sysconfdir}/dnf/plugins/versionlock.conf
 %config(noreplace) %{_sysconfdir}/dnf/plugins/versionlock.list
 %{python2_sitelib}/dnf-plugins/versionlock.*
-%{_mandir}/man8/dnf.plugin.versionlock.*
+%{_mandir}/man8/dnf-versionlock.*
 %if %{with yumcompatibility}
 %{_mandir}/man8/yum-versionlock.*
 %{_mandir}/man5/yum-versionlock.*
@@ -689,7 +734,7 @@ PYTHONPATH=./plugins nosetests-%{python3_version} -s tests/
 %config(noreplace) %{_sysconfdir}/dnf/plugins/versionlock.list
 %{python3_sitelib}/dnf-plugins/versionlock.*
 %{python3_sitelib}/dnf-plugins/__pycache__/versionlock.*
-%{_mandir}/man8/dnf.plugin.versionlock.*
+%{_mandir}/man8/dnf-versionlock.*
 %if %{with yumcompatibility}
 %{_mandir}/man8/yum-versionlock.*
 %{_mandir}/man5/yum-versionlock.*
@@ -700,6 +745,37 @@ PYTHONPATH=./plugins nosetests-%{python3_version} -s tests/
 %endif
 
 %changelog
+* Fri Jan 31 2020 Marek Blaha <mblaha@redhat.com> - 4.0.12-3
+- [translations] Update translations from zanata (RhBug:1754960)
+
+* Mon Jan 13 2020 Ales Matej <amatej@redhat.com> - 4.0.12-2
+- [config-manager] Allow use of --set-enabled without arguments (RhBug:1679213)
+- [reposync] Fix --delete with multiple repos (RhBug:1774103)
+- Redesign reposync --latest for modular system (RhBug:1775434)
+
+* Mon Nov 25 2019 Ales Matej <amatej@redhat.com> - 4.0.12-1
+- Update to 4.0.12
+- [reposync] Add --urls option (RhBug:1686602)
+- [versionlock] Add --raw option (RhBug:1645564)
+- [doc] move manpages for plugins to "dnf-PLUGIN" (RhBug:1706386)
+- Add new plugin post-transaction-actions (RhBug:967264)
+- [builddep] Add --skip-unavailable switch (RhBug:1628634)
+- [versionlock] Don't apply excludes on @System (RhBug:1726712)
+- [reposync] Ignore only modular excludes (RhBug:1750273)
+
+* Thu Nov 14 2019 Ales Matej <amatej@redhat.com> - 4.0.11-1
+- Update to 4.0.11
+- [spec] Specify attributes for ghost file (RhBug:1754463)
+- download: add the --debugsource option (RhBug:1637008)
+- Fix incorrect handling richdeps in buildep (RhBug:1756902)
+
+* Tue Oct 22 2019 Ales Matej <amatej@redhat.com> - 4.0.10-1
+- Update to 4.0.10
+- debuginfo-install: Update both debuginfo and debugsource for updated package (RhBug:1586084)
+- copr: Support multilib repofiles (RhBug:1393664)
+- copr: Fix disable if copr instance has non-default port
+- copr: Fix repoid when using subdirectories in copr project
+
 * Wed Aug 14 2019 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.8-3
 - Generate yum-utils(1) instead of symlinking (RhBug:1676418)
 
