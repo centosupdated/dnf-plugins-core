@@ -1,6 +1,6 @@
 %{?!dnf_lowest_compatible: %global dnf_lowest_compatible 4.2.17}
 %global dnf_plugins_extra 2.0.0
-%global hawkey_version 0.37.0
+%global hawkey_version 0.46.1
 %global yum_utils_subpackage_name dnf-utils
 %if 0%{?rhel} > 7
 %global yum_utils_subpackage_name yum-utils
@@ -31,17 +31,12 @@
 %endif
 
 Name:           dnf-plugins-core
-Version:        4.0.12
-Release:        3%{?dist}
+Version:        4.0.15
+Release:        1%{?dist}
 Summary:        Core Plugins for DNF
 License:        GPLv2+
 URL:            https://github.com/rpm-software-management/dnf-plugins-core
 Source0:        %{url}/archive/%{version}/%{name}-%{version}.tar.gz
-Patch1:         0001-reposync-Fix-delete-with-multiple-repos-RhBug1774103.patch
-Patch2:         0002-Redesign-reposync-latest-for-modular-system-RhBug1775434.patch
-Patch3:         0003-config-manager-Allow-use-of-set-enabled-without-arguments-RhBug1679213.patch
-Patch4:         0004-Update-translations-from-zanata-RhBug-1754960.patch
-
 BuildArch:      noarch
 BuildRequires:  cmake
 BuildRequires:  gettext
@@ -745,6 +740,18 @@ PYTHONPATH=./plugins nosetests-%{python3_version} -s tests/
 %endif
 
 %changelog
+* Mon Apr 06 2020 Ales Matej <amatej@redhat.com> - 4.0.15-1
+- Update to 4.0.15
+- Fix: config_manager respect config file location during save
+- Fix conflict for dnf download --resolve (RhBug:1787908)
+- Fix: don't open stdin if versionlock is missing (RhBug:1785563)
+- config-manager calls parser error when without options (RhBug:1782822)
+- Update reposync.py with --norepopath option
+- Support remote files in dnf builddep
+- [versionlock] Prevent conflicting/duplicate entries (RhBug:1782052)
+- [download] Respect repo priority (RhBug:1800342)
+- [doc] Skip creating and installing migrate documentation for Python 3+
+
 * Fri Jan 31 2020 Marek Blaha <mblaha@redhat.com> - 4.0.12-3
 - [translations] Update translations from zanata (RhBug:1754960)
 
