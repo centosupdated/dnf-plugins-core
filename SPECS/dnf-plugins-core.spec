@@ -1,4 +1,4 @@
-%{?!dnf_lowest_compatible: %global dnf_lowest_compatible 4.2.17}
+%{?!dnf_lowest_compatible: %global dnf_lowest_compatible 4.2.22}
 %global dnf_plugins_extra 2.0.0
 %global hawkey_version 0.46.1
 %global yum_utils_subpackage_name dnf-utils
@@ -31,12 +31,13 @@
 %endif
 
 Name:           dnf-plugins-core
-Version:        4.0.15
-Release:        1%{?dist}
+Version:        4.0.17
+Release:        2%{?dist}
 Summary:        Core Plugins for DNF
 License:        GPLv2+
 URL:            https://github.com/rpm-software-management/dnf-plugins-core
 Source0:        %{url}/archive/%{version}/%{name}-%{version}.tar.gz
+Patch1:         0001-test-plugin-crash-if-needs-restarting-d-does-not-exist.patch
 BuildArch:      noarch
 BuildRequires:  cmake
 BuildRequires:  gettext
@@ -640,7 +641,8 @@ PYTHONPATH=./plugins nosetests-%{python3_version} -s tests/
 %exclude %{python3_sitelib}/dnf-plugins/leaves.*
 %exclude %{python3_sitelib}/dnf-plugins/__pycache__/leaves.*
 %endif
-%endif # 0%{?rhel} == 0
+%endif
+# endif 0%%{?rhel} == 0
 
 %if 0%{?rhel} == 0 && %{with python2}
 %files -n python2-dnf-plugin-local
@@ -706,7 +708,8 @@ PYTHONPATH=./plugins nosetests-%{python3_version} -s tests/
 %exclude %{python3_sitelib}/dnf-plugins/show_leaves.*
 %exclude %{python3_sitelib}/dnf-plugins/__pycache__/show_leaves.*
 %endif
-%endif # 0%{?rhel} == 0
+%endif
+# endif 0%%{?rhel} == 0
 
 %if %{with python2}
 %files -n python2-dnf-plugin-versionlock
@@ -740,6 +743,22 @@ PYTHONPATH=./plugins nosetests-%{python3_version} -s tests/
 %endif
 
 %changelog
+* Thu Jun 11 2020 Nicola Sella <nsella@redhat.com> - 4.0.17-2
+- [needs-restarting] Fix plugin fail if needs-restarting.d does not exist
+
+* Wed Jun 10 2020 Nicola Sella <nsella@redhat.com> - 4.0.17-1
+- [repomanage] Add modular support (RhBug:1804720)
+- [needs-restarting] add options using .conf file (RhBug:1810123)
+
+* Wed Jun 03 2020 Nicola Sella <nsella@redhat.com> - 4.0.16-1
+- Update to 4.0.16
+- [versionlock] Take obsoletes into account (RhBug:1627124)
+- Move args "--set-enabled", "--set-disabled" from DNF (RhBug:1727882)
+- Add missing arguments --set-enabled/--set-diabled into error message
+- Warn when --enablerepo/--disablerepo args were passed (RhBug:1727882)
+- [copr] add support for enabling/disabling runtime dependencies
+- [copr] no-liability text to be always printed
+
 * Mon Apr 06 2020 Ales Matej <amatej@redhat.com> - 4.0.15-1
 - Update to 4.0.15
 - Fix: config_manager respect config file location during save
