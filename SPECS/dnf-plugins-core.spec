@@ -32,12 +32,13 @@
 
 Name:           dnf-plugins-core
 Version:        4.0.17
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Core Plugins for DNF
 License:        GPLv2+
 URL:            https://github.com/rpm-software-management/dnf-plugins-core
 Source0:        %{url}/archive/%{version}/%{name}-%{version}.tar.gz
 Patch1:         0001-test-plugin-crash-if-needs-restarting-d-does-not-exist.patch
+Patch2:         0002-Fix-debug-restore-command-RhBug-1844533.patch
 BuildArch:      noarch
 BuildRequires:  cmake
 BuildRequires:  gettext
@@ -743,6 +744,9 @@ PYTHONPATH=./plugins nosetests-%{python3_version} -s tests/
 %endif
 
 %changelog
+* Fri Jul 17 2020 Nicola Sella <nsella@redhat.com> - 4.0.17-3
+- Fix debug-restore command (RhBug:1844533)
+
 * Thu Jun 11 2020 Nicola Sella <nsella@redhat.com> - 4.0.17-2
 - [needs-restarting] Fix plugin fail if needs-restarting.d does not exist
 
