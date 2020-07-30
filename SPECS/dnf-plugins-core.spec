@@ -32,13 +32,17 @@
 
 Name:           dnf-plugins-core
 Version:        4.0.17
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Core Plugins for DNF
 License:        GPLv2+
 URL:            https://github.com/rpm-software-management/dnf-plugins-core
 Source0:        %{url}/archive/%{version}/%{name}-%{version}.tar.gz
 Patch1:         0001-test-plugin-crash-if-needs-restarting-d-does-not-exist.patch
 Patch2:         0002-Fix-debug-restore-command-RhBug-1844533.patch
+Patch3:         0003-debug-Use-standard-demands.resolving-for-transaction.patch
+Patch4:         0004-Reorder-options-in-dnf-debug-man-page-alphabetically.patch
+Patch5:         0005-debug-Do-not-remove-install-only-packages-RhBug-1844.patch
+Patch6:         0006-Update-translations-RhBug-1820546.patch
 BuildArch:      noarch
 BuildRequires:  cmake
 BuildRequires:  gettext
@@ -744,6 +748,10 @@ PYTHONPATH=./plugins nosetests-%{python3_version} -s tests/
 %endif
 
 %changelog
+* Tue Jul 28 2020 Marek Blaha <mblaha@redhat.com> - 4.0.17-4
+- Debug-restore command do not remove installonly packages (RhBug:1844533)
+- Update translations (RhBug:1820546)
+
 * Fri Jul 17 2020 Nicola Sella <nsella@redhat.com> - 4.0.17-3
 - Fix debug-restore command (RhBug:1844533)
 
