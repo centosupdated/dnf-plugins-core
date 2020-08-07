@@ -32,7 +32,7 @@
 
 Name:           dnf-plugins-core
 Version:        4.0.17
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Core Plugins for DNF
 License:        GPLv2+
 URL:            https://github.com/rpm-software-management/dnf-plugins-core
@@ -43,6 +43,7 @@ Patch3:         0003-debug-Use-standard-demands.resolving-for-transaction.patch
 Patch4:         0004-Reorder-options-in-dnf-debug-man-page-alphabetically.patch
 Patch5:         0005-debug-Do-not-remove-install-only-packages-RhBug-1844.patch
 Patch6:         0006-Update-translations-RhBug-1820546.patch
+Patch7:         0007-reposync-Add-latest-NEVRAs-per-stream-to-download-RhBug-1833074.patch
 BuildArch:      noarch
 BuildRequires:  cmake
 BuildRequires:  gettext
@@ -748,6 +749,9 @@ PYTHONPATH=./plugins nosetests-%{python3_version} -s tests/
 %endif
 
 %changelog
+* Wed Aug 05 2020 Nicola Sella <nsella@redhat.com> - 4.0.17-5
+- [reposync] Add latest NEVRAs per stream to download (RhBug: 1833074)
+
 * Tue Jul 28 2020 Marek Blaha <mblaha@redhat.com> - 4.0.17-4
 - Debug-restore command do not remove installonly packages (RhBug:1844533)
 - Update translations (RhBug:1820546)
