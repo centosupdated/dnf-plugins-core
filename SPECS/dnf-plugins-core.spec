@@ -32,7 +32,7 @@
 
 Name:           dnf-plugins-core
 Version:        4.0.12
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Core Plugins for DNF
 License:        GPLv2+
 URL:            https://github.com/rpm-software-management/dnf-plugins-core
@@ -41,6 +41,7 @@ Patch1:         0001-reposync-Fix-delete-with-multiple-repos-RhBug1774103.patch
 Patch2:         0002-Redesign-reposync-latest-for-modular-system-RhBug1775434.patch
 Patch3:         0003-config-manager-Allow-use-of-set-enabled-without-arguments-RhBug1679213.patch
 Patch4:         0004-Update-translations-from-zanata-RhBug-1754960.patch
+Patch5:         0005-reposync-Add-latest-NEVRAs-per-stream-to-download-RhBug-1833074.patch
 
 BuildArch:      noarch
 BuildRequires:  cmake
@@ -745,6 +746,9 @@ PYTHONPATH=./plugins nosetests-%{python3_version} -s tests/
 %endif
 
 %changelog
+* Thu Aug 20 2020 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.12-4
+- [reposync] Add latest NEVRAs per stream to download (RhBug: 1833074)
+
 * Fri Jan 31 2020 Marek Blaha <mblaha@redhat.com> - 4.0.12-3
 - [translations] Update translations from zanata (RhBug:1754960)
 
