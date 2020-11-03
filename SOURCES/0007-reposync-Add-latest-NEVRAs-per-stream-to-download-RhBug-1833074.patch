@@ -1,7 +1,8 @@
-From dc71c83ba6a47fb86d7dc5a750df0f262cec3d1b Mon Sep 17 00:00:00 2001
+From 37d60b626fcb3e3f68b02c2c24e4ae5149cf223f Mon Sep 17 00:00:00 2001
 From: Marek Blaha <mblaha@redhat.com>
 Date: Thu, 23 Jul 2020 16:27:22 +0200
-Subject: [PATCH] [reposync] Add latest NEVRAs per stream to download (RhBug: 1833074)
+Subject: [PATCH] [reposync] Add latest NEVRAs per stream to download (RhBug:
+ 1833074)
 
 This covers situation when package with the newest NEVRA is part of
 an older version of a stream and reposync was used with --newest-only
@@ -15,14 +16,14 @@ With this patch these package versions are going to be downloaded:
 
 https://bugzilla.redhat.com/show_bug.cgi?id=1833074
 ---
- plugins/reposync.py | 53 +++++++++++++++++++++++++++++++++++++++++++----------
+ plugins/reposync.py | 53 ++++++++++++++++++++++++++++++++++++---------
  1 file changed, 43 insertions(+), 10 deletions(-)
 
 diff --git a/plugins/reposync.py b/plugins/reposync.py
-index 8306651..67827f4 100644
+index 548a05b4..7556e7eb 100644
 --- a/plugins/reposync.py
 +++ b/plugins/reposync.py
-@@ -200,27 +200,60 @@ class RepoSyncCommand(dnf.cli.Command):
+@@ -207,27 +207,60 @@ def download_metadata(self, repo):
  
      def _get_latest(self, query):
          """
@@ -93,6 +94,3 @@ index 8306651..67827f4 100644
  
      def get_pkglist(self, repo):
          query = self.base.sack.query(flags=hawkey.IGNORE_MODULAR_EXCLUDES).available().filterm(
---
-libgit2 0.28.5
-
