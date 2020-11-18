@@ -31,19 +31,12 @@
 %endif
 
 Name:           dnf-plugins-core
-Version:        4.0.17
-Release:        5%{?dist}
+Version:        4.0.18
+Release:        1%{?dist}
 Summary:        Core Plugins for DNF
 License:        GPLv2+
 URL:            https://github.com/rpm-software-management/dnf-plugins-core
 Source0:        %{url}/archive/%{version}/%{name}-%{version}.tar.gz
-Patch1:         0001-test-plugin-crash-if-needs-restarting-d-does-not-exist.patch
-Patch2:         0002-Fix-debug-restore-command-RhBug-1844533.patch
-Patch3:         0003-debug-Use-standard-demands.resolving-for-transaction.patch
-Patch4:         0004-Reorder-options-in-dnf-debug-man-page-alphabetically.patch
-Patch5:         0005-debug-Do-not-remove-install-only-packages-RhBug-1844.patch
-Patch6:         0006-Update-translations-RhBug-1820546.patch
-Patch7:         0007-reposync-Add-latest-NEVRAs-per-stream-to-download-RhBug-1833074.patch
 BuildArch:      noarch
 BuildRequires:  cmake
 BuildRequires:  gettext
@@ -749,6 +742,19 @@ PYTHONPATH=./plugins nosetests-%{python3_version} -s tests/
 %endif
 
 %changelog
+* Tue Nov 10 2020 Nicola Sella <nsella@redhat.com> - 4.0.18-1
+- Update to 4.0.18
+- [needs-restarting] Fix plugin fail if needs-restarting.d does not exist
+- [needs-restarting] add kernel-rt to reboot list
+- Fix debug-restore command
+- [config-manager] enable/disable comma separated pkgs (RhBug:1830530)
+- [debug] Use standard demands.resolving for transaction handling
+- [debug] Do not remove install-only packages (RhBug:1844533)
+- return error when dnf download failed
+- README: Reference Fedora Weblate instead of Zanata
+- [reposync] Add latest NEVRAs per stream to download (RhBug: 1833074)
+- copr: don't try to list runtime dependencies
+
 * Wed Aug 05 2020 Nicola Sella <nsella@redhat.com> - 4.0.17-5
 - [reposync] Add latest NEVRAs per stream to download (RhBug: 1833074)
 
