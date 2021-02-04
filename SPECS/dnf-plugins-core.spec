@@ -32,13 +32,14 @@
 
 Name:           dnf-plugins-core
 Version:        4.0.18
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Core Plugins for DNF
 License:        GPLv2+
 URL:            https://github.com/rpm-software-management/dnf-plugins-core
 Source0:        %{url}/archive/%{version}/%{name}-%{version}.tar.gz
 Patch1:         0001-groups-manager-Re-introduce-yum-groups-manager-funct.patch
 Patch2:         0002-needs-restarting-add-s-to-list-services-RhBug-177293.patch
+Patch3:         0003-reposync-Check-GPG-signatures-of-downloaded-packages-RhBug-1856818.patch
 BuildArch:      noarch
 BuildRequires:  cmake
 BuildRequires:  gettext
@@ -760,6 +761,9 @@ PYTHONPATH=./plugins nosetests-%{python3_version} -s tests/
 %endif
 
 %changelog
+* Fri Jan 15 2021 Nicola Sella <nsella@redhat.com> - 4.0.18-3
+- [reposync] Check GPG signatures of downloaded packages (RhBug:1856818)
+
 * Tue Dec 8 2020 Marek Blaha <mblaha@redhat.com> - 4.0.18-2
 - Introduce groups-manager plugin (RhBug:1826016)
 - [needs-restarting] add -s to list services (RhBug:1772939)
