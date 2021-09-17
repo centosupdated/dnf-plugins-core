@@ -34,7 +34,7 @@
 
 Name:           dnf-plugins-core
 Version:        4.0.21
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Core Plugins for DNF
 License:        GPLv2+
 URL:            https://github.com/rpm-software-management/dnf-plugins-core
@@ -42,6 +42,7 @@ Source0:        %{url}/archive/%{version}/%{name}-%{version}.tar.gz
 Patch1:         0001-versionlock-Do-not-exclude-locked-obsoleters-RhBug1957280.patch
 Patch2:         0002-repomanage-Allow-running-only-with-metadata.patch
 Patch3:         0003-repomanage-Enhance-repomanage-documentation-RhBug1898293.patch
+Patch4:         0004-Update-translations.patch
 
 BuildArch:      noarch
 BuildRequires:  cmake
@@ -765,6 +766,9 @@ ln -sf %{_mandir}/man1/%{yum_utils_subpackage_name}.1.gz %{buildroot}%{_mandir}/
 %endif
 
 %changelog
+* Mon Sep 13 2021 Marek Blaha <mblaha@redhat.com> - 4.0.21-3
+- Translations update (RhBug:1961633)
+
 * Tue Jul 27 2021 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.21-2
 - [versionlock] Locking obsoleted package does not make the obsoleter unavailable (RhBug:1957280) 
 - [repomanage] Allow running with metadata only
