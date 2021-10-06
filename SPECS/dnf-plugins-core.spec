@@ -6,6 +6,8 @@
 %global yum_utils_subpackage_name yum-utils
 %endif
 
+%define __cmake_in_source_build 1
+
 %if 0%{?rhel} && 0%{?rhel} <= 7
 %bcond_with python3
 %else
@@ -31,15 +33,16 @@
 %endif
 
 Name:           dnf-plugins-core
-Version:        4.0.18
-Release:        3%{?dist}
+Version:        4.0.21
+Release:        2%{?dist}
 Summary:        Core Plugins for DNF
 License:        GPLv2+
 URL:            https://github.com/rpm-software-management/dnf-plugins-core
 Source0:        %{url}/archive/%{version}/%{name}-%{version}.tar.gz
-Patch1:         0001-groups-manager-Re-introduce-yum-groups-manager-funct.patch
-Patch2:         0002-needs-restarting-add-s-to-list-services-RhBug-177293.patch
-Patch3:         0003-reposync-Check-GPG-signatures-of-downloaded-packages-RhBug-1856818.patch
+Patch1:         0001-versionlock-Do-not-exclude-locked-obsoleters-RhBug1957280.patch
+Patch2:         0002-repomanage-Allow-running-only-with-metadata.patch
+Patch3:         0003-repomanage-Enhance-repomanage-documentation-RhBug1898293.patch
+
 BuildArch:      noarch
 BuildRequires:  cmake
 BuildRequires:  gettext
@@ -101,10 +104,8 @@ Summary:        Core Plugins for DNF
 BuildRequires:  python2-dnf >= %{dnf_lowest_compatible}
 %if 0%{?rhel} && 0%{?rhel} <= 7
 BuildRequires:  dbus-python
-BuildRequires:  python-nose
 %else
 BuildRequires:  python2-dbus
-BuildRequires:  python2-nose
 %endif
 BuildRequires:  python2-devel
 %if 0%{?fedora}
@@ -147,7 +148,6 @@ Summary:    Core Plugins for DNF
 BuildRequires:  python3-dbus
 BuildRequires:  python3-devel
 BuildRequires:  python3-dnf >= %{dnf_lowest_compatible}
-BuildRequires:  python3-nose
 %if 0%{?fedora}
 Requires:       python3-distro
 %endif
@@ -478,10 +478,14 @@ ln -sf %{_mandir}/man1/%{yum_utils_subpackage_name}.1.gz %{buildroot}%{_mandir}/
 
 %check
 %if %{with python2}
-PYTHONPATH=./plugins nosetests-%{python2_version} -s tests/
+    pushd build-py2
+    ctest -VV
+    popd
 %endif
 %if %{with python3}
-PYTHONPATH=./plugins nosetests-%{python3_version} -s tests/
+    pushd build-py3
+    ctest -VV
+    popd
 %endif
 
 %files
@@ -761,6 +765,20 @@ PYTHONPATH=./plugins nosetests-%{python3_version} -s tests/
 %endif
 
 %changelog
+* Tue Jul 27 2021 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.21-2
+- [versionlock] Locking obsoleted package does not make the obsoleter unavailable (RhBug:1957280) 
+- [repomanage] Allow running with metadata only
+- [repomanage] Enhance repomanage documentation (RhBug:1898293)
+
+* Wed May 19 2021 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.21-1
+- Update to 4.0.21
+- [repomanage] Don't use cached metadata (RhBug:1899852)
+- [needs-restarting] fix -r in nspawn containers (RhBug:1913962,1914251)
+- doc: add packages to needs-restarting conf
+- Set blacklist subcommand as deprecated
+- Removed dependency on dnf.yum.misc.Checksum class (RhBug:1935465)
+- Bugs fixed (RhBug:1914827,1916782)
+
 * Fri Jan 15 2021 Nicola Sella <nsella@redhat.com> - 4.0.18-3
 - [reposync] Check GPG signatures of downloaded packages (RhBug:1856818)
 
