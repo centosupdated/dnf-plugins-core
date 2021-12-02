@@ -1,4 +1,4 @@
-%{?!dnf_lowest_compatible: %global dnf_lowest_compatible 4.2.22}
+%{?!dnf_lowest_compatible: %global dnf_lowest_compatible 4.7.0-5}
 %global dnf_plugins_extra 2.0.0
 %global hawkey_version 0.46.1
 %global yum_utils_subpackage_name dnf-utils
@@ -34,7 +34,7 @@
 
 Name:           dnf-plugins-core
 Version:        4.0.21
-Release:        3%{?dist}
+Release:        6%{?dist}
 Summary:        Core Plugins for DNF
 License:        GPLv2+
 URL:            https://github.com/rpm-software-management/dnf-plugins-core
@@ -42,7 +42,9 @@ Source0:        %{url}/archive/%{version}/%{name}-%{version}.tar.gz
 Patch1:         0001-versionlock-Do-not-exclude-locked-obsoleters-RhBug1957280.patch
 Patch2:         0002-repomanage-Allow-running-only-with-metadata.patch
 Patch3:         0003-repomanage-Enhance-repomanage-documentation-RhBug1898293.patch
-Patch4:         0004-Update-translations.patch
+Patch4:         0004-copr-dont-traceback-on-empty-lines-in-etcos-release.patch
+Patch5:         0005-reposync-Use-fail_fastFalse-when-downloading-packages-RhBug2009894.patch
+Patch6:         0006-copr-migrate-all-calls-to-APIv3.patch
 
 BuildArch:      noarch
 BuildRequires:  cmake
@@ -766,8 +768,15 @@ ln -sf %{_mandir}/man1/%{yum_utils_subpackage_name}.1.gz %{buildroot}%{_mandir}/
 %endif
 
 %changelog
-* Mon Sep 13 2021 Marek Blaha <mblaha@redhat.com> - 4.0.21-3
-- Translations update (RhBug:1961633)
+* Tue Nov 23 2021 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.21-6
+- Increase dependency on dnf as it's required by reposync (RhBug:2023739)
+
+* Fri Nov 12 2021 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.21-5
+- [copr] Migrate all calls to APIv3 (RhBug:2021821)
+
+* Tue Nov 09 2021 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.21-4
+- [reposync] Don't stop downloading packages on the first error (RhBug:2009894)
+- [copr] Fix traceback of copr search (RhBug:2019868)
 
 * Tue Jul 27 2021 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.21-2
 - [versionlock] Locking obsoleted package does not make the obsoleter unavailable (RhBug:1957280) 
