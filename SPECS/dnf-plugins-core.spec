@@ -34,7 +34,7 @@
 
 Name:           dnf-plugins-core
 Version:        4.0.21
-Release:        6%{?dist}
+Release:        7%{?dist}
 Summary:        Core Plugins for DNF
 License:        GPLv2+
 URL:            https://github.com/rpm-software-management/dnf-plugins-core
@@ -45,6 +45,9 @@ Patch3:         0003-repomanage-Enhance-repomanage-documentation-RhBug1898293.pa
 Patch4:         0004-copr-dont-traceback-on-empty-lines-in-etcos-release.patch
 Patch5:         0005-reposync-Use-fail_fastFalse-when-downloading-packages-RhBug2009894.patch
 Patch6:         0006-copr-migrate-all-calls-to-APIv3.patch
+Patch7:         0007-groups-manager-More-benevolent-resolving-of-packages-RhBug2013633.patch
+Patch8:         0008-versionlock-fix-multi-pkg-lock-RhBug2013324.patch
+Patch9:         0009-Update-documentation-for-adding-specific-version-RhBug2013332.patch
 
 BuildArch:      noarch
 BuildRequires:  cmake
@@ -768,6 +771,11 @@ ln -sf %{_mandir}/man1/%{yum_utils_subpackage_name}.1.gz %{buildroot}%{_mandir}/
 %endif
 
 %changelog
+* Wed Dec 1 2021 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.21-7
+- [groups-manager] Use full NEVRA for matching packages instead of only name (RhBug:2013633)
+- [versionlock] Fix: Multiple package-name-spec arguments don't lock (RhBug:2013324)
+- [versionlock] Update documentation for adding specifi version (RhBug:2013332)
+
 * Tue Nov 23 2021 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.21-6
 - Increase dependency on dnf as it's required by reposync (RhBug:2023739)
 
