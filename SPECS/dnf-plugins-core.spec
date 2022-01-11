@@ -34,11 +34,15 @@
 
 Name:           dnf-plugins-core
 Version:        4.0.24
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Core Plugins for DNF
 License:        GPLv2+
 URL:            https://github.com/rpm-software-management/dnf-plugins-core
 Source0:        %{url}/archive/%{version}/%{name}-%{version}.tar.gz
+Patch1:         0001-groups-manager-More-benevolent-resolving-of-packages-RhBug2013633.patch
+Patch2:         0002-versionlock-fix-multi-pkg-lock-RhBug2013324.patch
+Patch3:         0003-Update-documentation-for-adding-specific-version-RhBug2013332.patch
+
 BuildArch:      noarch
 BuildRequires:  cmake
 BuildRequires:  gettext
@@ -404,7 +408,7 @@ updated by newer versions.
 %endif
 
 %prep
-%autosetup
+%autosetup -p1
 %if %{with python2}
 mkdir build-py2
 %endif
@@ -764,6 +768,11 @@ ln -sf %{_mandir}/man1/%{yum_utils_subpackage_name}.1.gz %{buildroot}%{_mandir}/
 %endif
 
 %changelog
+* Thu Dec 09 2021 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.24-2
+- [groups-manager] Use full NEVRA for matching packages instead of only name (RhBug:2029864)
+- [versionlock] Fix: Multiple package-name-spec arguments don't lock (RhBug:2029871)
+- [versionlock] Update documentation for adding specifi version (RhBug:2013332)
+
 * Mon Oct 25 2021 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.24-1
 - Update to 4.0.24
 - [repomanage] Allow running only with metadata
