@@ -34,7 +34,7 @@
 
 Name:           dnf-plugins-core
 Version:        4.0.21
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        Core Plugins for DNF
 License:        GPLv2+
 URL:            https://github.com/rpm-software-management/dnf-plugins-core
@@ -48,6 +48,7 @@ Patch6:         0006-copr-migrate-all-calls-to-APIv3.patch
 Patch7:         0007-groups-manager-More-benevolent-resolving-of-packages-RhBug2013633.patch
 Patch8:         0008-versionlock-fix-multi-pkg-lock-RhBug2013324.patch
 Patch9:         0009-Update-documentation-for-adding-specific-version-RhBug2013332.patch
+Patch10:        0010-needs-restarting-Fix-wrong-boot-time-RhBug1960437.patch
 
 BuildArch:      noarch
 BuildRequires:  cmake
@@ -771,6 +772,9 @@ ln -sf %{_mandir}/man1/%{yum_utils_subpackage_name}.1.gz %{buildroot}%{_mandir}/
 %endif
 
 %changelog
+* Thu Jan 06 2022 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.21-8
+- [needs-restarting] Fix wrong boot time (RhBug:1960437,2022389)
+
 * Wed Dec 1 2021 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.21-7
 - [groups-manager] Use full NEVRA for matching packages instead of only name (RhBug:2013633)
 - [versionlock] Fix: Multiple package-name-spec arguments don't lock (RhBug:2013324)
