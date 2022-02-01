@@ -34,7 +34,7 @@
 
 Name:           dnf-plugins-core
 Version:        4.0.21
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Core Plugins for DNF
 License:        GPLv2+
 URL:            https://github.com/rpm-software-management/dnf-plugins-core
@@ -43,6 +43,7 @@ Patch1:         0001-versionlock-Do-not-exclude-locked-obsoleters-RhBug1957280.p
 Patch2:         0002-repomanage-Allow-running-only-with-metadata.patch
 Patch3:         0003-repomanage-Enhance-repomanage-documentation-RhBug1898293.patch
 Patch4:         0004-Update-translations.patch
+Patch5:         0005-needs-restarting-Fix-wrong-boot-time-RhBug1960437.patch
 
 BuildArch:      noarch
 BuildRequires:  cmake
@@ -766,6 +767,9 @@ ln -sf %{_mandir}/man1/%{yum_utils_subpackage_name}.1.gz %{buildroot}%{_mandir}/
 %endif
 
 %changelog
+* Thu Jan 06 2022 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.21-4
+- [needs-restarting] Fix wrong boot time (RhBug:1960437,2037008)
+
 * Mon Sep 13 2021 Marek Blaha <mblaha@redhat.com> - 4.0.21-3
 - Translations update (RhBug:1961633)
 
