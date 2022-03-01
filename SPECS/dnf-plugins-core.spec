@@ -1,4 +1,4 @@
-%{?!dnf_lowest_compatible: %global dnf_lowest_compatible 4.2.22}
+%{?!dnf_lowest_compatible: %global dnf_lowest_compatible 4.10.0-4}
 %global dnf_plugins_extra 2.0.0
 %global hawkey_version 0.46.1
 %global yum_utils_subpackage_name dnf-utils
@@ -34,7 +34,7 @@
 
 Name:           dnf-plugins-core
 Version:        4.0.24
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Core Plugins for DNF
 License:        GPLv2+
 URL:            https://github.com/rpm-software-management/dnf-plugins-core
@@ -42,6 +42,7 @@ Source0:        %{url}/archive/%{version}/%{name}-%{version}.tar.gz
 Patch1:         0001-groups-manager-More-benevolent-resolving-of-packages-RhBug2013633.patch
 Patch2:         0002-versionlock-fix-multi-pkg-lock-RhBug2013324.patch
 Patch3:         0003-Update-documentation-for-adding-specific-version-RhBug2013332.patch
+Patch4:         0004-plugin-debug-Use-base._ts.dbCookie-to-determining-rp.patch
 
 BuildArch:      noarch
 BuildRequires:  cmake
@@ -768,6 +769,9 @@ ln -sf %{_mandir}/man1/%{yum_utils_subpackage_name}.1.gz %{buildroot}%{_mandir}/
 %endif
 
 %changelog
+* Mon Feb 07 2022 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.24-3
+- Backport patch with new way to determine rpmdb version
+
 * Thu Dec 09 2021 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.24-2
 - [groups-manager] Use full NEVRA for matching packages instead of only name (RhBug:2029864)
 - [versionlock] Fix: Multiple package-name-spec arguments don't lock (RhBug:2029871)
