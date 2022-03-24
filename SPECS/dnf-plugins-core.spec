@@ -34,7 +34,7 @@
 
 Name:           dnf-plugins-core
 Version:        4.0.21
-Release:        10%{?dist}
+Release:        11%{?dist}
 Summary:        Core Plugins for DNF
 License:        GPLv2+
 URL:            https://github.com/rpm-software-management/dnf-plugins-core
@@ -50,6 +50,7 @@ Patch8:         0008-versionlock-fix-multi-pkg-lock-RhBug2013324.patch
 Patch9:         0009-Update-documentation-for-adding-specific-version-RhBug2013332.patch
 Patch10:        0010-needs-restarting-Fix-wrong-boot-time-RhBug1960437.patch
 Patch11:        0011-Add-new-command-modulesync-RhBug1868047.patch
+Patch12:        0012-Update-translations-RhBug-2017271.patch
 
 BuildArch:      noarch
 BuildRequires:  cmake
@@ -793,6 +794,9 @@ ln -sf %{_mandir}/man1/%{yum_utils_subpackage_name}.1.gz %{buildroot}%{_mandir}/
 %endif
 
 %changelog
+* Fri Mar 18 2022 Marek Blaha <mblaha@redhat.com> - 4.0.21-11
+- Update translations
+
 * Fri Jan 14 2022 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.21-10
 - Rebuild with new release number
 
