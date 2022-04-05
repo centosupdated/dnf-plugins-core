@@ -34,7 +34,7 @@
 
 Name:           dnf-plugins-core
 Version:        4.0.24
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Core Plugins for DNF
 License:        GPLv2+
 URL:            https://github.com/rpm-software-management/dnf-plugins-core
@@ -43,6 +43,7 @@ Patch1:         0001-groups-manager-More-benevolent-resolving-of-packages-RhBug2
 Patch2:         0002-versionlock-fix-multi-pkg-lock-RhBug2013324.patch
 Patch3:         0003-Update-documentation-for-adding-specific-version-RhBug2013332.patch
 Patch4:         0004-plugin-debug-Use-base._ts.dbCookie-to-determining-rp.patch
+Patch5:         0005-Update-translations-RhBug-2017348.patch
 
 BuildArch:      noarch
 BuildRequires:  cmake
@@ -769,6 +770,9 @@ ln -sf %{_mandir}/man1/%{yum_utils_subpackage_name}.1.gz %{buildroot}%{_mandir}/
 %endif
 
 %changelog
+* Mon Mar 21 2022 Marek Blaha <mblaha@redhat.com> - 4.0.24-4
+- Update translations
+
 * Mon Feb 07 2022 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.24-3
 - Backport patch with new way to determine rpmdb version
 
