@@ -1,6 +1,6 @@
-%{?!dnf_lowest_compatible: %global dnf_lowest_compatible 4.2.22}
+%{?!dnf_lowest_compatible: %global dnf_lowest_compatible 4.7.0-6}
 %global dnf_plugins_extra 2.0.0
-%global hawkey_version 0.46.1
+%global hawkey_version 0.63.0-6
 %global yum_utils_subpackage_name dnf-utils
 %if 0%{?rhel} > 7
 %global yum_utils_subpackage_name yum-utils
@@ -34,7 +34,7 @@
 
 Name:           dnf-plugins-core
 Version:        4.0.21
-Release:        4%{?dist}
+Release:        11%{?dist}
 Summary:        Core Plugins for DNF
 License:        GPLv2+
 URL:            https://github.com/rpm-software-management/dnf-plugins-core
@@ -42,8 +42,15 @@ Source0:        %{url}/archive/%{version}/%{name}-%{version}.tar.gz
 Patch1:         0001-versionlock-Do-not-exclude-locked-obsoleters-RhBug1957280.patch
 Patch2:         0002-repomanage-Allow-running-only-with-metadata.patch
 Patch3:         0003-repomanage-Enhance-repomanage-documentation-RhBug1898293.patch
-Patch4:         0004-Update-translations.patch
-Patch5:         0005-needs-restarting-Fix-wrong-boot-time-RhBug1960437.patch
+Patch4:         0004-copr-dont-traceback-on-empty-lines-in-etcos-release.patch
+Patch5:         0005-reposync-Use-fail_fastFalse-when-downloading-packages-RhBug2009894.patch
+Patch6:         0006-copr-migrate-all-calls-to-APIv3.patch
+Patch7:         0007-groups-manager-More-benevolent-resolving-of-packages-RhBug2013633.patch
+Patch8:         0008-versionlock-fix-multi-pkg-lock-RhBug2013324.patch
+Patch9:         0009-Update-documentation-for-adding-specific-version-RhBug2013332.patch
+Patch10:        0010-needs-restarting-Fix-wrong-boot-time-RhBug1960437.patch
+Patch11:        0011-Add-new-command-modulesync-RhBug1868047.patch
+Patch12:        0012-Update-translations-RhBug-2017271.patch
 
 BuildArch:      noarch
 BuildRequires:  cmake
@@ -406,6 +413,19 @@ versions of those packages. This allows you to e.g. protect packages from being
 updated by newer versions.
 %endif
 
+%if %{with python3}
+%package -n python3-dnf-plugin-modulesync
+Summary:        Download module metadata and packages and create repository
+Requires:       python3-%{name} = %{version}-%{release}
+Requires:       createrepo_c >= 0.17.4
+Provides:       dnf-plugin-modulesync =  %{version}-%{release}
+Provides:       dnf-command(modulesync)
+
+%description -n python3-dnf-plugin-modulesync
+Download module metadata from all enabled repositories, module artifacts and profiles of matching modules and create
+repository.
+%endif
+
 %prep
 %autosetup -p1
 %if %{with python2}
@@ -766,12 +786,40 @@ ln -sf %{_mandir}/man1/%{yum_utils_subpackage_name}.1.gz %{buildroot}%{_mandir}/
 %endif
 %endif
 
-%changelog
-* Thu Jan 06 2022 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.21-4
-- [needs-restarting] Fix wrong boot time (RhBug:1960437,2037008)
+%if %{with python3}
+%files -n python3-dnf-plugin-modulesync
+%{python3_sitelib}/dnf-plugins/modulesync.*
+%{python3_sitelib}/dnf-plugins/__pycache__/modulesync.*
+%{_mandir}/man8/dnf-modulesync.*
+%endif
 
-* Mon Sep 13 2021 Marek Blaha <mblaha@redhat.com> - 4.0.21-3
-- Translations update (RhBug:1961633)
+%changelog
+* Fri Mar 18 2022 Marek Blaha <mblaha@redhat.com> - 4.0.21-11
+- Update translations
+
+* Fri Jan 14 2022 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.21-10
+- Rebuild with new release number
+
+* Tue Jan 11 2022 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.21-9
+- Add new command modulesync (RhBug:1868047)
+
+* Thu Jan 06 2022 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.21-8
+- [needs-restarting] Fix wrong boot time (RhBug:1960437,2022389)
+
+* Wed Dec 1 2021 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.21-7
+- [groups-manager] Use full NEVRA for matching packages instead of only name (RhBug:2013633)
+- [versionlock] Fix: Multiple package-name-spec arguments don't lock (RhBug:2013324)
+- [versionlock] Update documentation for adding specifi version (RhBug:2013332)
+
+* Tue Nov 23 2021 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.21-6
+- Increase dependency on dnf as it's required by reposync (RhBug:2023739)
+
+* Fri Nov 12 2021 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.21-5
+- [copr] Migrate all calls to APIv3 (RhBug:2021821)
+
+* Tue Nov 09 2021 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.21-4
+- [reposync] Don't stop downloading packages on the first error (RhBug:2009894)
+- [copr] Fix traceback of copr search (RhBug:2019868)
 
 * Tue Jul 27 2021 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.21-2
 - [versionlock] Locking obsoleted package does not make the obsoleter unavailable (RhBug:1957280) 
