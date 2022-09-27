@@ -34,7 +34,7 @@
 
 Name:           dnf-plugins-core
 Version:        4.0.21
-Release:        10%{?dist}
+Release:        14%{?dist}
 Summary:        Core Plugins for DNF
 License:        GPLv2+
 URL:            https://github.com/rpm-software-management/dnf-plugins-core
@@ -50,6 +50,19 @@ Patch8:         0008-versionlock-fix-multi-pkg-lock-RhBug2013324.patch
 Patch9:         0009-Update-documentation-for-adding-specific-version-RhBug2013332.patch
 Patch10:        0010-needs-restarting-Fix-wrong-boot-time-RhBug1960437.patch
 Patch11:        0011-Add-new-command-modulesync-RhBug1868047.patch
+Patch12:        0012-Update-translations-RhBug-2017271.patch
+Patch13:        0013-repomanage-Use-modules-only-from-repo-they-are-handl.patch
+Patch14:        0014-feat-repomanage-Add-new-option-oldonly.patch
+Patch15:        0015-Skip-all-non-rpm-tsi-for-transaction_action-plugins-.patch
+Patch16:        0016-Fix-dnf-copr-enable-on-Fedora-35.patch
+Patch17:        0017-Disable-dnf-playground-command.patch
+Patch18:        0018-Fix-baseurl-for-centos-stream-chroot.patch
+Patch19:        0019-Silence-a-deprecation-warning-in-plugins-copr.py.patch
+Patch20:        0020-Shorter-verification-that-the-project-exists.patch
+Patch21:        0021-Better-error-message-for-dnf-copr-enable.patch
+Patch22:        0022-copr-allow-specifying-protocol-as-part-of-hub.patch
+Patch23:        0023-copr-Guess-EPEL-chroots-for-CentOS-Stream-RhBug-2058.patch
+
 
 BuildArch:      noarch
 BuildRequires:  cmake
@@ -793,6 +806,24 @@ ln -sf %{_mandir}/man1/%{yum_utils_subpackage_name}.1.gz %{buildroot}%{_mandir}/
 %endif
 
 %changelog
+* Tue Jul 19 2022 Lukas Hrazky <lhrazky@redhat.com> - 4.0.21-14
+- [copr] Guess EPEL chroots for CentOS Stream
+
+* Tue Jun 14 2022 Lukas Hrazky <lhrazky@redhat.com> - 4.0.21-13
+- [copr] Fix 'dnf copr enable' on Fedora 35
+- [copr] Disable dnf playground command
+- [copr] Fix baseurl for centos stream chroot
+- [copr] Silence a deprecation warning in plugins/copr.py
+- [copr] Shorter verification that the project exists
+- [copr] Better error message for dnf copr enable
+- [copr] allow specifying protocol as part of --hub
+
+* Tue Jun 14 2022 Lukas Hrazky <lhrazky@redhat.com> - 4.0.21-12
+- [repomanage] Use modules only from repo they are handling
+- [repomanage] Add new option --oldonly
+- Skip all non rpm tsi for transaction_action plugins
+- Update translations
+
 * Fri Jan 14 2022 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.21-10
 - Rebuild with new release number
 
