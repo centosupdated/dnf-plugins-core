@@ -1,6 +1,6 @@
-%{?!dnf_lowest_compatible: %global dnf_lowest_compatible 4.10.0-4}
+%{?!dnf_lowest_compatible: %global dnf_lowest_compatible 4.11.0}
 %global dnf_plugins_extra 2.0.0
-%global hawkey_version 0.46.1
+%global hawkey_version 0.64.0
 %global yum_utils_subpackage_name dnf-utils
 %if 0%{?rhel} > 7
 %global yum_utils_subpackage_name yum-utils
@@ -33,17 +33,14 @@
 %endif
 
 Name:           dnf-plugins-core
-Version:        4.0.24
-Release:        4%{?dist}
+Version:        4.1.0
+Release:        3%{?dist}
 Summary:        Core Plugins for DNF
 License:        GPLv2+
 URL:            https://github.com/rpm-software-management/dnf-plugins-core
 Source0:        %{url}/archive/%{version}/%{name}-%{version}.tar.gz
-Patch1:         0001-groups-manager-More-benevolent-resolving-of-packages-RhBug2013633.patch
-Patch2:         0002-versionlock-fix-multi-pkg-lock-RhBug2013324.patch
-Patch3:         0003-Update-documentation-for-adding-specific-version-RhBug2013332.patch
-Patch4:         0004-plugin-debug-Use-base._ts.dbCookie-to-determining-rp.patch
-Patch5:         0005-Update-translations-RhBug-2017348.patch
+Patch1:         0001-copr-Guess-EPEL-chroots-for-CentOS-Stream-RhBug-2058.patch
+Patch2:         0002-Update-translations.patch
 
 BuildArch:      noarch
 BuildRequires:  cmake
@@ -151,7 +148,6 @@ Summary:    Core Plugins for DNF
 BuildRequires:  python3-dbus
 BuildRequires:  python3-devel
 BuildRequires:  python3-dnf >= %{dnf_lowest_compatible}
-BuildRequires: make
 %if 0%{?fedora}
 Requires:       python3-distro
 %endif
@@ -407,6 +403,19 @@ Obsoletes:      python3-dnf-plugins-extras-versionlock < %{dnf_plugins_extra}
 Version lock plugin takes a set of name/versions for packages and excludes all other
 versions of those packages. This allows you to e.g. protect packages from being
 updated by newer versions.
+%endif
+
+%if %{with python3}
+%package -n python3-dnf-plugin-modulesync
+Summary:        Download module metadata and packages and create repository
+Requires:       python3-%{name} = %{version}-%{release}
+Requires:       createrepo_c >= 0.17.4
+Provides:       dnf-plugin-modulesync =  %{version}-%{release}
+Provides:       dnf-command(modulesync)
+
+%description -n python3-dnf-plugin-modulesync
+Download module metadata from all enabled repositories, module artifacts and profiles of matching modules and create
+repository.
 %endif
 
 %prep
@@ -769,9 +778,24 @@ ln -sf %{_mandir}/man1/%{yum_utils_subpackage_name}.1.gz %{buildroot}%{_mandir}/
 %endif
 %endif
 
+%if %{with python3}
+%files -n python3-dnf-plugin-modulesync
+%{python3_sitelib}/dnf-plugins/modulesync.*
+%{python3_sitelib}/dnf-plugins/__pycache__/modulesync.*
+%{_mandir}/man8/dnf-modulesync.*
+%endif
+
 %changelog
-* Mon Mar 21 2022 Marek Blaha <mblaha@redhat.com> - 4.0.24-4
+* Wed Sep 14 2022 Marek Blaha <mblaha@redhat.com> - 4.1.0-3
 - Update translations
+
+* Tue Jul 19 2022 Lukas Hrazky <lhrazky@redhat.com> - 4.1.0-2
+- [copr] Guess EPEL chroots for CentOS Stream
+
+* Thu Apr 28 2022 Pavla Kratochvilova <pkratoch@redhat.com> - 4.1.0-1
+- Add a new subpackage with modulesync command. The command downloads packages from modules and/or creates a repository with modular data. (RhBug:1868047)
+- [repoclosure] Print counts of missing dependencies
+- [reposync] Do not stop downloading packages on the first error (RhBug:2009894)
 
 * Mon Feb 07 2022 Pavla Kratochvilova <pkratoch@redhat.com> - 4.0.24-3
 - Backport patch with new way to determine rpmdb version
