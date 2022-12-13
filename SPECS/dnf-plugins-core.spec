@@ -34,7 +34,7 @@
 
 Name:           dnf-plugins-core
 Version:        4.0.21
-Release:        16%{?dist}
+Release:        17%{?dist}
 Summary:        Core Plugins for DNF
 License:        GPLv2+
 URL:            https://github.com/rpm-software-management/dnf-plugins-core
@@ -64,6 +64,8 @@ Patch22:        0022-copr-allow-specifying-protocol-as-part-of-hub.patch
 Patch23:        0023-copr-Guess-EPEL-chroots-for-CentOS-Stream-RhBug-2058.patch
 Patch24:        0024-builddep-Warning-when-using-macros-with-source-rpms-.patch
 Patch25:        0025-Move-system-upgrade-plugin-to-core-RhBug-2054235.patch
+Patch26:        0026-Add-a-warning-when-using-system-upgrade-on-RHEL.patch
+Patch27:        0027-offline-upgrade-Add-security-filters.patch
 
 
 BuildArch:      noarch
@@ -120,7 +122,7 @@ Conflicts:      dnf-plugins-extras-common-data < %{dnf_plugins_extra}
 
 %description
 Core Plugins for DNF. This package enhances DNF with builddep, config-manager,
-copr, debug, debuginfo-install, download, groups-manager, needs-restarting, repoclosure,
+copr, debug, debuginfo-install, download, needs-restarting, groups-manager, repoclosure,
 repograph, repomanage, reposync, changelog and repodiff commands. Additionally
 provides generate_completion_cache passive plugin.
 
@@ -175,14 +177,13 @@ Summary:    Core Plugins for DNF
 %{?python_provide:%python_provide python3-%{name}}
 BuildRequires:  python3-dbus
 BuildRequires:  python3-devel
+BuildRequires:  python3-distro
 BuildRequires:  python3-dnf >= %{dnf_lowest_compatible}
 BuildRequires:  python3-systemd
 BuildRequires:  pkgconfig(systemd)
 BuildRequires:  systemd
 %{?systemd_ordering}
-%if 0%{?fedora}
 Requires:       python3-distro
-%endif
 Requires:       python3-dbus
 Requires:       python3-dnf >= %{dnf_lowest_compatible}
 Requires:       python3-hawkey >= %{hawkey_version}
@@ -840,6 +841,10 @@ ln -sf %{_mandir}/man1/%{yum_utils_subpackage_name}.1.gz %{buildroot}%{_mandir}/
 %endif
 
 %changelog
+* Wed Nov 30 2022 Nicola Sella <nsella@redhat.com> - 4.0.21-17
+- offline-upgrade: add support for security filters (RhBug:1939975,2139324)
+- Move system-upgrade plugin to core (RhBug:2054235)
+
 * Wed Oct 26 2022 Nicola Sella <nsella@redhat.com> - 4.0.21-16
 - Move system-upgrade plugin to core (RhBug:2054235)
 
