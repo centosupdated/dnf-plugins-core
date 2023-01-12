@@ -34,7 +34,7 @@
 
 Name:           dnf-plugins-core
 Version:        4.0.21
-Release:        17%{?dist}
+Release:        18%{?dist}
 Summary:        Core Plugins for DNF
 License:        GPLv2+
 URL:            https://github.com/rpm-software-management/dnf-plugins-core
@@ -66,6 +66,7 @@ Patch24:        0024-builddep-Warning-when-using-macros-with-source-rpms-.patch
 Patch25:        0025-Move-system-upgrade-plugin-to-core-RhBug-2054235.patch
 Patch26:        0026-Add-a-warning-when-using-system-upgrade-on-RHEL.patch
 Patch27:        0027-offline-upgrade-Add-security-filters.patch
+Patch28:        0028-system-upgrade-Show-warning-always-for-a-downstream.patch
 
 
 BuildArch:      noarch
@@ -177,13 +178,14 @@ Summary:    Core Plugins for DNF
 %{?python_provide:%python_provide python3-%{name}}
 BuildRequires:  python3-dbus
 BuildRequires:  python3-devel
-BuildRequires:  python3-distro
 BuildRequires:  python3-dnf >= %{dnf_lowest_compatible}
 BuildRequires:  python3-systemd
 BuildRequires:  pkgconfig(systemd)
 BuildRequires:  systemd
 %{?systemd_ordering}
+%if 0%{?fedora}
 Requires:       python3-distro
+%endif
 Requires:       python3-dbus
 Requires:       python3-dnf >= %{dnf_lowest_compatible}
 Requires:       python3-hawkey >= %{hawkey_version}
@@ -841,6 +843,9 @@ ln -sf %{_mandir}/man1/%{yum_utils_subpackage_name}.1.gz %{buildroot}%{_mandir}/
 %endif
 
 %changelog
+* Thu Jan 05 2023 Nicola Sella <nsella@redhat.com> - 4.0.21-18
+- Show downstream warning during system-upgrade
+
 * Wed Nov 30 2022 Nicola Sella <nsella@redhat.com> - 4.0.21-17
 - offline-upgrade: add support for security filters (RhBug:1939975,2139324)
 - Move system-upgrade plugin to core (RhBug:2054235)
