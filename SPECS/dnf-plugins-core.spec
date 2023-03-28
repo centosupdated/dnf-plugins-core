@@ -34,7 +34,7 @@
 
 Name:           dnf-plugins-core
 Version:        4.0.21
-Release:        18%{?dist}
+Release:        19%{?dist}
 Summary:        Core Plugins for DNF
 License:        GPLv2+
 URL:            https://github.com/rpm-software-management/dnf-plugins-core
@@ -67,6 +67,7 @@ Patch25:        0025-Move-system-upgrade-plugin-to-core-RhBug-2054235.patch
 Patch26:        0026-Add-a-warning-when-using-system-upgrade-on-RHEL.patch
 Patch27:        0027-offline-upgrade-Add-security-filters.patch
 Patch28:        0028-system-upgrade-Show-warning-always-for-a-downstream.patch
+Patch29:        0029-Update-translations.patch
 
 
 BuildArch:      noarch
@@ -843,6 +844,9 @@ ln -sf %{_mandir}/man1/%{yum_utils_subpackage_name}.1.gz %{buildroot}%{_mandir}/
 %endif
 
 %changelog
+* Wed Mar 08 2023 Marek Blaha <mblaha@redhat.com> - 4.0.21-19
+- Update translations
+
 * Thu Jan 05 2023 Nicola Sella <nsella@redhat.com> - 4.0.21-18
 - Show downstream warning during system-upgrade
 
